@@ -9,4 +9,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- ### Added
+- Shipment tracking with a hexagonal layout: a `Shipment` aggregate state machine (all 36 state pairs enforced), `CreateShipment`/`RecordStatus`/`TrackShipment` use cases, in-memory persistence and event-log adapters, and a protoc-free gRPC `tracking.Tracking` adapter that streams `Track` over the in-process transport.
 - Initial project structure from the factory utility template.

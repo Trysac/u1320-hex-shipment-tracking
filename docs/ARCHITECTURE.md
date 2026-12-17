@@ -1,31 +1,32 @@
 # Architecture
 
-## Purpose
+Hexagonal architecture in a single Maven module: the four layers are top-level packages under
+`io.github.trysac.hex_shipment_tracking`.
 
-`io.github.trysac:hex-shipment-tracking` is a small, dependency-free Java library: Shipment tracking with DDD (Shipment aggregate as a state machine) and a gRPC adapter with server streaming
-
-## Shape
-
-```text
-caller code --> package io.github.trysac.hex_shipment_tracking (src/main/java)
-                    |
-                    +-- final classes with static, pure functions; no I/O, no global mutable state
-                    +-- package-private helpers (optional)
-```
-
-- **Public API**: every `public` class and member of the package. Package-private classes may
-  change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`; null arguments throw `NullPointerException`.
-  The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/Check.java` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+| Package | Layer | May import |
+|---|---|---|
+| `...domain` | Domain model | JDK only |
+| `...application` | Use cases and ports | `domain` |
+| `...adapters` | Inbound gRPC, outbound persistence and messaging | `application`, `domain` |
+| `...bootstrap` | Composition root | every layer |
 
 ## Decisions
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- **Single-module packages as layers.** The factory build file is fixed to one Maven module, so the
+  layers are top-level packages instead of Maven modules. ArchUnit tests in
+  `src/test/java/io/github/trysac/hex_shipment_tracking/arch/ArchitectureTest.java` enforce the
+  inward dependencies, the framework-free domain and that ports are interfaces.
+- **Chosen adapters.** Inbound: a protoc-free gRPC adapter (`tracking.Tracking`, server-streaming
+  `Track`) built from hand-written method descriptors and a Jackson JSON marshaller; plain
+  grpc-java replaces Micronaut because the fixed build file has no annotation-processor setup (see
+  the ADR). Outbound: an in-memory shipment repository and an in-memory event log, both with a
+  bounded capacity and oldest-first eviction.
+- **Event handling.** Aggregates raise domain events (a sealed interface of records); the use cases
+  drain them after a successful save and publish them through the `DomainEventPublisher` port, so
+  no adapter can forget or forge them and no caller's failure can affect another.
+
+## Test tiers
+
+Domain and application tests are plain JUnit 5 / jqwik tests with hand-written fakes and injected
+fixed clocks. The gRPC adapter tests run against the in-process transport, need no network, no
+Docker and no external service. ArchUnit tests mirror the rule set of the layering table above.
