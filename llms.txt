@@ -1,0 +1,16 @@
+# hex-shipment-tracking
+
+> Shipment tracking with DDD (Shipment aggregate as a state machine) and a gRPC adapter with server streaming Maven artifact `io.github.trysac:hex-shipment-tracking`, Java package
+> `io.github.trysac.hex_shipment_tracking`, MIT licensed, Java >= 21, standard library only.
+
+## Docs
+
+- [README](README.md): problem, install, usage example
+- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [Testing](docs/TESTING.md): how to run and extend the tests
+
+## Optional
+
+- [Stack](docs/STACK.md): tools used and discarded
+- [Changelog](CHANGELOG.md): release history
